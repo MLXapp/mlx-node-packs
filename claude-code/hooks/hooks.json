@@ -1,5 +1,5 @@
 {
-  "description": "MLX Node: trims long command output with rules before the model reads it (original kept, fetchable), and quietens a few noisy commands. Fails open.",
+  "description": "MLX Node: trims long command output, long search results and long log files with rules before the model reads them (original kept, fetchable), and quietens a few noisy commands. Fails open.",
   "hooks": {
     "PreToolUse": [
       {
@@ -9,7 +9,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Read|Grep",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/helper/mlx.mjs", "hook", "trim"], "timeout": 10 }]
       }
     ]

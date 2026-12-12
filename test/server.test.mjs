@@ -94,6 +94,46 @@ test("hook trim: when Claude Code saved a long output to a file, the whole of it
   assert.equal(u.interrupted, false);
 });
 
+test("hook trim: a long log file the agent reads is shortened; source code never is", () => {
+  const log = Array.from({ length: 3000 }, (_, i) => `[${i}] compiling module_${i}.c ... ok`).concat(["error: undefined symbol foo"]).join("\n");
+  const file = (filePath, content) => ({ type: "text", file: { filePath, content, numLines: 3001, startLine: 1, totalLines: 3001 } });
+  const r = hook("trim", { tool_name: "Read", tool_input: { file_path: "/x/ci.log" }, tool_response: file("/x/ci.log", log) });
+  const u = JSON.parse(r.stdout.toString()).hookSpecificOutput.updatedToolOutput;
+  assert.equal(u.type, "text");
+  assert.equal(u.file.filePath, "/x/ci.log");
+  assert.ok(u.file.content.includes("error: undefined symbol foo"));
+  assert.ok(u.file.content.length < log.length / 5);
+  assert.ok(u.file.content.includes("not the file's"));
+  const src = hook("trim", { tool_name: "Read", tool_input: { file_path: "/x/big.py" }, tool_response: file("/x/big.py", log) });
+  assert.equal(src.stdout.toString(), "");
+});
+
+test("hook trim: a log file Claude Code read only in part is trimmed whole, so the error at the end is seen", () => {
+  const log = Array.from({ length: 3000 }, (_, i) => `[${i}] cc -c unit_${i}.c`).concat(["ld: error: undefined symbol: _mlx_init"]).join("\n");
+  const path = join(home, "build.log");
+  writeFileSync(path, log);
+  const part = log.split("\n").slice(0, 660).join("\n");
+  const r = hook("trim", { tool_name: "Read", tool_input: { file_path: path }, tool_response: { type: "text", file: { filePath: path, content: part, numLines: 660, startLine: 1, totalLines: 3001, truncatedByTokenCap: true } } });
+  const u = JSON.parse(r.stdout.toString()).hookSpecificOutput.updatedToolOutput;
+  assert.ok(u.file.content.includes("ld: error: undefined symbol: _mlx_init"));
+  assert.equal(u.file.truncatedByTokenCap, undefined);
+  assert.equal(u.file.totalLines, 3001);
+});
+
+test("hook trim: long search results keep every file, with its first matches and a count of the rest", () => {
+  const lines = [];
+  for (let f = 0; f < 40; f++) for (let j = 0; j < 30; j++) lines.push(`src/mod_${f}.py:${j + 1}:    return retry(${j})  # retry the call`);
+  const content = lines.join("\n");
+  const r = hook("trim", { tool_name: "Grep", tool_input: { pattern: "retry", output_mode: "content" }, tool_response: { mode: "content", numFiles: 40, filenames: [], content, numLines: 1200 } });
+  const u = JSON.parse(r.stdout.toString()).hookSpecificOutput.updatedToolOutput;
+  assert.equal(u.mode, "content");
+  for (let f = 0; f < 40; f++) assert.ok(u.content.includes(`src/mod_${f}.py`), `file ${f} kept`);
+  assert.ok(u.content.startsWith("[40 files, 1200 matches]"));
+  assert.ok(u.content.length < content.length / 3);
+  const short = hook("trim", { tool_name: "Grep", tool_response: { mode: "content", content: "a.py:1:x" } });
+  assert.equal(short.stdout.toString(), "");
+});
+
 test("hook trim works without MLX Node (rules run anywhere) and never fails the tool", () => {
   const big = Array.from({ length: 3000 }, (_, i) => `ok ${i}`).join("\n");
   const r = hook("trim", { tool_name: "Bash", tool_response: { stdout: big, stderr: "" } }, { ...env, MLX_NODE_URL: "http://127.0.0.1:1" });

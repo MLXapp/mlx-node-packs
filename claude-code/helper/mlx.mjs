@@ -7,7 +7,7 @@
 //   mlx status         one line: is MLX Node there, which model, today's counts
 // Rules work anywhere; the Mac's model (through MLX Node's local port) is what MLX Node adds. Everything fails open.
 import { readFileSync } from "node:fs";
-import { trimText, trimNote, tokens } from "./trim-rules.mjs";
+import { trimText, trimMatches, trimNote, tokens, LOG_FILE } from "./trim-rules.mjs";
 import { rewrite } from "./rewrite-rules.mjs";
 import { keep, count, takePending, meterView } from "./store.mjs";
 import { TOOLS, callTool } from "./tools.mjs";
@@ -34,38 +34,70 @@ async function hookTrim() {
   const input = JSON.parse((await readStdin()) || "{}");
   const r = input.tool_response;
   if (!r || typeof r !== "object" || r.isImage) return;
-  // kept out = what this result would have put in front of the agent without the hook, less what it does now
-  const shorten = (text, shown = text) => {
+  const tool = input.tool_name || "Bash";
+  let out = null;
+  // kept out = what this result would have put in front of the agent without the hook, less what it does now;
+  // never more (a whole file or a saved output the agent wasn't shown doesn't count), never below zero
+  const shorten = (text, how = trimText, shown = text) => {
     if (typeof text !== "string" || text.length < MIN_CHARS) return null;
-    const t = trimText(text);
+    const t = how(text);
     if (!t.trimmed) return null;
-    const note = trimNote(keep(text), t.before, t.after);
+    const id = keep(text);
+    const note = trimNote(id, t.before, t.after);
     count("trims");
     count("keptOut", Math.max(0, tokens(shown) - tokens(t.text + note)));
-    return t.text + note;
+    return { text: t.text, note };
   };
-  let out = null;
-  // Claude Code keeps only the start of a long output in stdout (about 30,000 characters) and saves the whole of it to
-  // a file: trim the whole of it, or a failure at the end is never seen and the note would wrongly say it was kept
-  let saved = null;
-  if (typeof r.persistedOutputPath === "string") {
-    try {
-      const whole = readFileSync(r.persistedOutputPath, "utf8");
-      if (whole.length > String(r.stdout ?? "").length) saved = whole;
-    } catch {}
-  }
-  if (saved !== null) {
-    // without the hook the agent sees about the first 2,000 characters of a saved output and the file's path
-    const t = shorten(saved, String(r.stdout ?? "").slice(0, 2000));
-    if (t) {
-      out = { ...r, stdout: t, stderr: "" };
-      delete out.persistedOutputPath;
-      delete out.persistedOutputSize;
+  if (tool === "Bash") {
+    // Claude Code keeps only the start of a long output in stdout and saves the whole of it to a file: trim the whole
+    // of it, or the failures at the end would never be seen (and the note would wrongly say they were kept)
+    let full = null;
+    if (typeof r.persistedOutputPath === "string") {
+      try {
+        const saved = readFileSync(r.persistedOutputPath, "utf8");
+        if (saved.length > String(r.stdout ?? "").length) full = saved;
+      } catch {}
     }
-  } else {
-    for (const field of ["stdout", "stderr"]) {
-      const t = shorten(r[field]);
-      if (t) (out ??= { ...r })[field] = t;
+    if (full !== null) {
+      // Claude Code shows the agent about the first 2,000 characters of a saved output and the file's path
+      const t = shorten(full, trimText, String(r.stdout ?? "").slice(0, 2000));
+      if (t) {
+        out = { ...r, stdout: t.text + t.note, stderr: "" };
+        delete out.persistedOutputPath;
+        delete out.persistedOutputSize;
+      }
+    } else {
+      for (const field of ["stdout", "stderr"]) {
+        const t = shorten(r[field]);
+        if (t) (out ??= { ...r })[field] = t.text + t.note;
+      }
+    }
+  } else if (tool === "Read") {
+    // only logs and other output files: source code reaches the agent exactly as it is (it edits by exact text)
+    const f = r.file;
+    const path = String(f?.filePath ?? input.tool_input?.file_path ?? "");
+    if (f && typeof f.content === "string" && LOG_FILE.test(path)) {
+      // a whole-file read that Claude Code cut short (its own token cap): trim the whole file, so a failure near the
+      // end is seen; a read with an offset or a limit is trimmed as it came
+      let text = f.content;
+      const ask = input.tool_input ?? {};
+      if (ask.offset == null && ask.limit == null) {
+        try {
+          const whole = readFileSync(path, "utf8");
+          if (whole.length > text.length) text = whole;
+        } catch {}
+      }
+      const t = shorten(text, trimText, f.content);
+      if (t) {
+        const content = t.text + t.note + "\n[Line numbers in this trimmed view are not the file's. For exact lines, Read with an offset or fetch a line range.]";
+        out = { ...r, file: { ...f, content, numLines: content.split("\n").length } };
+        delete out.file.truncatedByTokenCap;
+      }
+    }
+  } else if (tool === "Grep") {
+    if (typeof r.content === "string") {
+      const t = shorten(r.content, trimMatches);
+      if (t) out = { ...r, content: t.text + t.note };
     }
   }
   if (!out) return;

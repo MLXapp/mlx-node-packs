@@ -106,3 +106,45 @@ export function trimText(raw, opts = {}) {
 /** The note a trimmed result carries, so the agent knows it can ask for the original. */
 export const trimNote = (id, before, after) =>
   `\n[MLX Node trimmed this output from about ${before.toLocaleString("en-US")} to ${after.toLocaleString("en-US")} tokens (estimated). Errors and failures are kept word for word. Full original: call the mlx-node fetch tool with id "${id}" (optionally a line range).]`;
+
+/**
+ * Shorten long search results ("path:line:text" per match, as Grep prints them): every file is kept, with its first
+ * few matches and a count of the rest, so the agent still sees where everything is. Pure, like trimText.
+ */
+export function trimMatches(raw, opts = {}) {
+  const min = opts.min ?? MIN_TOKENS;
+  const target = opts.target ?? TARGET_TOKENS;
+  const text = String(raw ?? "");
+  const before = tokens(text);
+  if (before < min) return { text, trimmed: false, before, after: before };
+  const files = new Map();
+  const order = [];
+  for (const l of text.split("\n")) {
+    if (!l) continue;
+    const m = l.match(/^(.+?):(\d+)[:-]/) || l.match(/^([^:]+):/);
+    const f = m ? m[1] : "";
+    if (!files.has(f)) {
+      files.set(f, []);
+      order.push(f);
+    }
+    files.get(f).push(l);
+  }
+  const build = (per) => {
+    const out = [];
+    for (const f of order) {
+      const ls = files.get(f);
+      out.push(...ls.slice(0, per));
+      if (ls.length > per) out.push(`  [… ${ls.length - per} more match${ls.length - per === 1 ? "" : "es"} in ${f || "this file"}]`);
+    }
+    return out.join("\n");
+  };
+  let s = build(3);
+  if (tokens(s) > target) s = build(1);
+  if (tokens(s) > target) s = order.map((f) => `${f}: ${files.get(f).length} match${files.get(f).length === 1 ? "" : "es"}`).join("\n");
+  const after = tokens(s);
+  if (after >= before * 0.9) return { text, trimmed: false, before, after: before };
+  return { text: `[${order.length} file${order.length === 1 ? "" : "s"}, ${text.split("\n").filter(Boolean).length} matches]\n` + s, trimmed: true, before, after: tokens(s) };
+}
+
+/** Files whose whole content is output rather than source: only these are trimmed when the agent reads them. */
+export const LOG_FILE = /\.(log|out|err|trace)(\.\d+)?$/i;
