@@ -69,7 +69,11 @@ Needs git, [uv](https://docs.astral.sh/uv/) and Claude Code. Each run starts a f
 
 ## Measuring it yourself
 
-- **What the agent reads from eight real test runs** ([harness/outputs](harness/outputs/README.md)): the eight bug-fix tasks, tests run the way an agent runs them, with and without the plugin's rules. All 16 runs: 24,549 → 17,821 estimated tokens (−27%); the 4 runs long enough to trim: 604 → 328 lines, 11,848 → 5,120 estimated tokens (−57%). Short output reaches the agent as it is. Raw outputs next to the numbers; reproduce with `node harness/outputs.mjs` (no model, no Mac, no plan usage).
-- **What the plugin adds to every request** ([harness/context](harness/context/README.md)): about 150 tokens, measured from the size of a request (`node harness/overhead.mjs`): the skill's entry (~90, as `/context` shows) and the names of the five deferred tools (~60). The tools' definitions (706 tokens) load only when used; the hooks add nothing. Reproduce with `bash harness/context.sh` and `node harness/overhead.mjs`.
+The scripts that measure what the plugin does are here; no results are published yet. Each writes into a folder that stays on your machine:
+
+- `node harness/outputs.mjs`: the eight bug-fix tasks' test output, with and without the plugin's rules (no model, no plan usage), into `harness/outputs/`.
+- `bash harness/context.sh`: what Claude Code's own `/context` shows with and without the plugin, into `harness/context/`.
+- `node harness/run.mjs`: the agent runs (see above), into `harness/results/`.
+- `node harness/overhead.mjs`: what attaching the plugin adds to every request, from the size of a request.
 
 License: Apache-2.0. Not affiliated with Anthropic.
