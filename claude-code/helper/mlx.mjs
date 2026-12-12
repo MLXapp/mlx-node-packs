@@ -6,6 +6,7 @@
 //   mlx hook rewrite   PreToolUse: add a quieter flag to a few noisy commands
 //   mlx status         one line: is MLX Node there, which model, today's counts
 // Rules work anywhere; the Mac's model (through MLX Node's local port) is what MLX Node adds. Everything fails open.
+import { readFileSync } from "node:fs";
 import { trimText, trimNote, tokens } from "./trim-rules.mjs";
 import { rewrite } from "./rewrite-rules.mjs";
 import { keep, count, takePending, meterView } from "./store.mjs";
@@ -13,7 +14,7 @@ import { TOOLS, callTool } from "./tools.mjs";
 import { modelReady } from "./model.mjs";
 import { node } from "./node.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.2";
 const MIN_CHARS = 8000; // ≈ 2,000 tokens: never trim below this
 
 async function readStdin() {
@@ -33,20 +34,41 @@ async function hookTrim() {
   const input = JSON.parse((await readStdin()) || "{}");
   const r = input.tool_response;
   if (!r || typeof r !== "object" || r.isImage) return;
-  const out = { ...r };
-  let changed = false;
-  for (const field of ["stdout", "stderr"]) {
-    const text = r[field];
-    if (typeof text !== "string" || text.length < MIN_CHARS) continue;
+  // kept out = what this result would have put in front of the agent without the hook, less what it does now
+  const shorten = (text, shown = text) => {
+    if (typeof text !== "string" || text.length < MIN_CHARS) return null;
     const t = trimText(text);
-    if (!t.trimmed) continue;
-    const id = keep(text);
-    out[field] = t.text + trimNote(id, t.before, t.after);
+    if (!t.trimmed) return null;
+    const note = trimNote(keep(text), t.before, t.after);
     count("trims");
-    count("keptOut", t.before - tokens(out[field]));
-    changed = true;
+    count("keptOut", Math.max(0, tokens(shown) - tokens(t.text + note)));
+    return t.text + note;
+  };
+  let out = null;
+  // Claude Code keeps only the start of a long output in stdout (about 30,000 characters) and saves the whole of it to
+  // a file: trim the whole of it, or a failure at the end is never seen and the note would wrongly say it was kept
+  let saved = null;
+  if (typeof r.persistedOutputPath === "string") {
+    try {
+      const whole = readFileSync(r.persistedOutputPath, "utf8");
+      if (whole.length > String(r.stdout ?? "").length) saved = whole;
+    } catch {}
   }
-  if (!changed) return;
+  if (saved !== null) {
+    // without the hook the agent sees about the first 2,000 characters of a saved output and the file's path
+    const t = shorten(saved, String(r.stdout ?? "").slice(0, 2000));
+    if (t) {
+      out = { ...r, stdout: t, stderr: "" };
+      delete out.persistedOutputPath;
+      delete out.persistedOutputSize;
+    }
+  } else {
+    for (const field of ["stdout", "stderr"]) {
+      const t = shorten(r[field]);
+      if (t) (out ??= { ...r })[field] = t;
+    }
+  }
+  if (!out) return;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", updatedToolOutput: out } }));
   await flushMeter();
 }

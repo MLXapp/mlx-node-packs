@@ -82,6 +82,18 @@ test("hook trim: long Bash output is shortened with rules, errors kept, original
   assert.equal(s.stdout.toString(), "");
 });
 
+test("hook trim: when Claude Code saved a long output to a file, the whole of it is trimmed (the failure at the end too)", () => {
+  const whole = Array.from({ length: 1200 }, (_, i) => `tests/t.py::test_${i} PASSED`).concat(["tests/t.py::test_x FAILED", "E   AssertionError: expected 42, received 41"]).join("\n");
+  const saved = join(home, "saved-output.txt");
+  writeFileSync(saved, whole);
+  const r = hook("trim", { tool_name: "Bash", tool_response: { stdout: whole.slice(0, 30000), stderr: "", interrupted: false, isImage: false, persistedOutputPath: saved, persistedOutputSize: whole.length } });
+  const u = JSON.parse(r.stdout.toString()).hookSpecificOutput.updatedToolOutput;
+  assert.ok(u.stdout.includes("E   AssertionError: expected 42, received 41"));
+  assert.ok(u.stdout.includes("FAILED"));
+  assert.equal(u.persistedOutputPath, undefined);
+  assert.equal(u.interrupted, false);
+});
+
 test("hook trim works without MLX Node (rules run anywhere) and never fails the tool", () => {
   const big = Array.from({ length: 3000 }, (_, i) => `ok ${i}`).join("\n");
   const r = hook("trim", { tool_name: "Bash", tool_response: { stdout: big, stderr: "" } }, { ...env, MLX_NODE_URL: "http://127.0.0.1:1" });
