@@ -14,7 +14,7 @@ import { TOOLS, callTool } from "./tools.mjs";
 import { modelReady } from "./model.mjs";
 import { node } from "./node.mjs";
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 const MIN_CHARS = 8000; // ≈ 2,000 tokens: never trim below this
 
 async function readStdin() {
