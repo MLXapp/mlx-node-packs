@@ -26,4 +26,4 @@ else
   until curl -s -m 2 http://127.0.0.1:8080/v1/models >/dev/null; do sleep 2; done
 fi
 node harness/run.mjs --check
-node harness/run.mjs --modes alone,mlx --runs "${RUNS:-3}" --small-runs "${SMALL_RUNS:-${RUNS:-3}}" ${CLAUDE_MODEL:+--model $CLAUDE_MODEL}
+node harness/run.mjs --modes alone,mlx --runs "${RUNS:-3}" --small-runs "${SMALL_RUNS:-${RUNS:-3}}" ${CLAUDE_MODEL:+--model $CLAUDE_MODEL} ${PACK:+--pack $PACK}

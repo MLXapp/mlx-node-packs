@@ -6,7 +6,7 @@
 //
 //   node harness/run.mjs --check                  set up every task; each fails before and passes with the known fix
 //   node harness/run.mjs --selfcheck              only the self-check (one short agent run with the plugin)
-//   node harness/run.mjs --modes alone,mlx --runs 3 [--small-runs 1] [--group small|long] [--tasks id,id] [--model sonnet] [--bare]
+//   node harness/run.mjs --modes alone,mlx --runs 3 [--small-runs 1] [--pack <plugin folder>] [--group small|long] [--tasks id,id] [--model sonnet] [--bare]
 //
 // Before any agent run with the plugin, the self-check runs one command that prints well over 2,000 tokens through
 // the plugin in exactly the set-up the runs use, and stops everything if the hook didn't trim it (--skip-selfcheck to
@@ -21,12 +21,13 @@ import { TASKS } from "./tasks.mjs";
 import { nodeKey, NODE_URL } from "../claude-code/helper/node.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PACK = resolve(here, "../claude-code");
 const WORK = process.env.MLX_HARNESS_HOME || join(homedir(), ".mlx-harness");
 const TRIM_MARK = "MLX Node trimmed this output";
 const args = Object.fromEntries(
   process.argv.slice(2).map((a, i, all) => (a.startsWith("--") ? [a.slice(2), all[i + 1] && !all[i + 1].startsWith("--") ? all[i + 1] : true] : [])).filter((x) => x.length)
 );
+// --pack <folder>: measure another copy of the plugin (e.g. main's, checked out elsewhere)
+const PACK = args.pack && args.pack !== true ? resolve(String(args.pack)) : resolve(here, "../claude-code");
 
 const sh = (cmd, cwd, opts = {}) => {
   const r = spawnSync("bash", ["-lc", cmd], { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...opts });
@@ -344,7 +345,7 @@ if (modes.includes("mlx") && !args["skip-selfcheck"] && !selfcheck(out)) process
 const csv = join(out, "runs.csv");
 const COLS = "task,group,mode,run,pass,f2p,p2p,wall_s,turns,requests,input,cache_write,cache_read,output,context,first_request,tool_result_tokens,tool_tokens_reread,cost_usd,tools,mlx_tool_calls,hook_trims,hook_kept_out,meter_read,mlx_requests,mlx_kept_out";
 writeFileSync(csv, COLS + "\n");
-const meta = { started: new Date().toISOString(), model: args.model || "default", bare: !!args.bare, runs, smallRuns: args["small-runs"] ? Number(args["small-runs"]) : runs, modes, tasks: ids, claude: sh("claude --version", here, { check: false }).stdout.trim(), selfcheck: existsSync(join(out, "selfcheck.json")) ? JSON.parse(readFileSync(join(out, "selfcheck.json"), "utf8")) : null };
+const meta = { started: new Date().toISOString(), plugin: JSON.parse(readFileSync(join(PACK, ".claude-plugin", "plugin.json"), "utf8")).version, model: args.model || "default", bare: !!args.bare, runs, smallRuns: args["small-runs"] ? Number(args["small-runs"]) : runs, modes, tasks: ids, claude: sh("claude --version", here, { check: false }).stdout.trim(), selfcheck: existsSync(join(out, "selfcheck.json")) ? JSON.parse(readFileSync(join(out, "selfcheck.json"), "utf8")) : null };
 writeFileSync(join(out, "meta.json"), JSON.stringify(meta, null, 1));
 
 // the control group can run fewer times than the tasks where the product can act (--small-runs)

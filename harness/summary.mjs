@@ -29,7 +29,7 @@ const col = (r, k) => r.map((d) => num(d[k]));
 let md = `# Measurement ${dir.split("/").pop()}\n\n`;
 try {
   const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
-  md += `Model: ${meta.model} · ${meta.claude} · ${meta.runs} runs per task and mode · ${meta.tasks.length} tasks\n\n`;
+  md += `Plugin ${meta.plugin ?? "?"} · model: ${meta.model} · ${meta.claude} · ${meta.runs} runs per task and mode · ${meta.tasks.length} tasks\n\n`;
   if (meta.selfcheck) md += `Self-check before the runs: Bash ${meta.selfcheck.bash ? "called" : "NOT called"}, trimmed results: ${(meta.selfcheck.trimmedResults || []).join(", ") || "none"}, hook trims ${meta.selfcheck.hookTrims}, helper server ${meta.selfcheck.server} (${meta.selfcheck.tools} tools), MLX Node meter ${meta.selfcheck.meter}.\n\n`;
 } catch {}
 
