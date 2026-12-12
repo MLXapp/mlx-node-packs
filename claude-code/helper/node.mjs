@@ -20,6 +20,10 @@ export function nodeKey() {
   return "";
 }
 
+/** How this plugin names itself to MLX Node (0.21 shows it under For you: "Claude Code · Last call 2 min ago"). A label
+ * only: MLX Node trusts the key, never this name. */
+export const CLIENT = "claude-code/0.1.1";
+
 /** One request to MLX Node within a time budget. Null on any failure (the caller carries on without it). */
 export async function node(path, { body, ms = 800, method } = {}) {
   const key = nodeKey();
@@ -29,7 +33,7 @@ export async function node(path, { body, ms = 800, method } = {}) {
   try {
     const r = await fetch(NODE_URL + path, {
       method: method || (body ? "POST" : "GET"),
-      headers: { authorization: `Bearer ${key}`, ...(body ? { "content-type": "application/json" } : {}) },
+      headers: { authorization: `Bearer ${key}`, "x-mlx-client": CLIENT, ...(body ? { "content-type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
       signal: ctl.signal
     });
