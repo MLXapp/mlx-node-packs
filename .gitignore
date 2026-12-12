@@ -2,3 +2,5 @@ node_modules/
 harness/results/
 harness/work/
 .DS_Store
+harness/outputs/
+harness/context/

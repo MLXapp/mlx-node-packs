@@ -1,1 +1,0 @@
-.venv/bin/python -m pytest -v -p no:cacheprovider sympy/polys/tests/test_monomials.py

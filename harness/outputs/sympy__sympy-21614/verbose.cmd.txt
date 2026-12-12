@@ -1,1 +1,0 @@
-.venv/bin/python -m pytest -v -p no:cacheprovider sympy/core/tests/test_kind.py

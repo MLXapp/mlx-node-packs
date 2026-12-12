@@ -1,1 +1,0 @@
-.venv/bin/python -m pytest -p no:cacheprovider -p pytester testing/test_mark.py
