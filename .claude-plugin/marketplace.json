@@ -1,0 +1,15 @@
+{
+  "name": "mlx",
+  "owner": {
+    "name": "MLX",
+    "url": "https://mlx.app"
+  },
+  "description": "MLX Node packs: connect your coding agent to the open model running on your Mac.",
+  "plugins": [
+    {
+      "name": "mlx-node",
+      "source": "./claude-code",
+      "description": "Your Mac's local model as a helper for your coding agent. Needs MLX Node running on this Mac."
+    }
+  ]
+}

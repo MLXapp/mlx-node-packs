@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mlx-node": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/helper/mlx.mjs", "mcp"]
+    }
+  }
+}

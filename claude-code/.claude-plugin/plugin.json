@@ -1,0 +1,23 @@
+{
+  "name": "mlx-node",
+  "displayName": "MLX Node",
+  "version": "0.1.0",
+  "description": "Your Mac's local model as a helper: it reads, searches and trims on your Mac so the model you pay for sees less. Needs MLX Node running on this Mac.",
+  "author": {
+    "name": "MLX",
+    "url": "https://mlx.app"
+  },
+  "homepage": "https://mlx.app",
+  "repository": "https://github.com/MLXapp/mlx-node-packs",
+  "license": "Apache-2.0",
+  "keywords": [
+    "local model",
+    "apple silicon",
+    "mlx",
+    "tokens",
+    "hooks"
+  ],
+  "privacyPolicyUrl": "https://mlx.app/privacy",
+  "supportUrl": "https://mlx.app/support",
+  "icon": "./icon.png"
+}
