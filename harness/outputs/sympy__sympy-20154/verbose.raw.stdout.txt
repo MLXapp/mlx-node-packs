@@ -1,0 +1,110 @@
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /root/.mlx-harness/tasks/sympy__sympy-20154/.venv/bin/python
+architecture: 64-bit
+cache:        yes
+ground types: python 
+
+rootdir: /root/.mlx-harness/tasks/sympy__sympy-20154
+configfile: pytest.ini
+collecting ... collected 43 items
+
+sympy/utilities/tests/test_iterables.py::test_is_palindromic PASSED                                              [  2%]
+sympy/utilities/tests/test_iterables.py::test_postorder_traversal PASSED                                         [  4%]
+sympy/utilities/tests/test_iterables.py::test_flatten PASSED                                                     [  6%]
+sympy/utilities/tests/test_iterables.py::test_iproduct PASSED                                                    [  9%]
+sympy/utilities/tests/test_iterables.py::test_group PASSED                                                       [ 11%]
+sympy/utilities/tests/test_iterables.py::test_subsets PASSED                                                     [ 13%]
+sympy/utilities/tests/test_iterables.py::test_variations PASSED                                                  [ 16%]
+sympy/utilities/tests/test_iterables.py::test_cartes PASSED                                                      [ 18%]
+sympy/utilities/tests/test_iterables.py::test_filter_symbols PASSED                                              [ 20%]
+sympy/utilities/tests/test_iterables.py::test_numbered_symbols PASSED                                            [ 23%]
+sympy/utilities/tests/test_iterables.py::test_sift PASSED                                                        [ 25%]
+sympy/utilities/tests/test_iterables.py::test_take PASSED                                                        [ 27%]
+sympy/utilities/tests/test_iterables.py::test_dict_merge PASSED                                                  [ 30%]
+sympy/utilities/tests/test_iterables.py::test_prefixes PASSED                                                    [ 32%]
+sympy/utilities/tests/test_iterables.py::test_postfixes PASSED                                                   [ 34%]
+sympy/utilities/tests/test_iterables.py::test_topological_sort PASSED                                            [ 37%]
+sympy/utilities/tests/test_iterables.py::test_strongly_connected_components PASSED                               [ 39%]
+sympy/utilities/tests/test_iterables.py::test_connected_components PASSED                                        [ 41%]
+sympy/utilities/tests/test_iterables.py::test_rotate PASSED                                                      [ 44%]
+sympy/utilities/tests/test_iterables.py::test_multiset_partitions PASSED                                         [ 46%]
+sympy/utilities/tests/test_iterables.py::test_multiset_combinations PASSED                                       [ 48%]
+sympy/utilities/tests/test_iterables.py::test_multiset_permutations PASSED                                       [ 51%]
+sympy/utilities/tests/test_iterables.py::test_partitions FAILED                                                  [ 53%]
+sympy/utilities/tests/test_iterables.py::test_binary_partitions PASSED                                           [ 55%]
+sympy/utilities/tests/test_iterables.py::test_bell_perm PASSED                                                   [ 58%]
+sympy/utilities/tests/test_iterables.py::test_involutions PASSED                                                 [ 60%]
+sympy/utilities/tests/test_iterables.py::test_derangements PASSED                                                [ 62%]
+sympy/utilities/tests/test_iterables.py::test_necklaces PASSED                                                   [ 65%]
+sympy/utilities/tests/test_iterables.py::test_bracelets PASSED                                                   [ 67%]
+sympy/utilities/tests/test_iterables.py::test_generate_oriented_forest PASSED                                    [ 69%]
+sympy/utilities/tests/test_iterables.py::test_unflatten PASSED                                                   [ 72%]
+sympy/utilities/tests/test_iterables.py::test_common_prefix_suffix PASSED                                        [ 74%]
+sympy/utilities/tests/test_iterables.py::test_minlex PASSED                                                      [ 76%]
+sympy/utilities/tests/test_iterables.py::test_ordered PASSED                                                     [ 79%]
+sympy/utilities/tests/test_iterables.py::test_runs PASSED                                                        [ 81%]
+sympy/utilities/tests/test_iterables.py::test_reshape PASSED                                                     [ 83%]
+sympy/utilities/tests/test_iterables.py::test_uniq FAILED                                                        [ 86%]
+sympy/utilities/tests/test_iterables.py::test_kbins PASSED                                                       [ 88%]
+sympy/utilities/tests/test_iterables.py::test_has_dups PASSED                                                    [ 90%]
+sympy/utilities/tests/test_iterables.py::test__partition PASSED                                                  [ 93%]
+sympy/utilities/tests/test_iterables.py::test_ordered_partitions PASSED                                          [ 95%]
+sympy/utilities/tests/test_iterables.py::test_rotations PASSED                                                   [ 97%]
+sympy/utilities/tests/test_iterables.py::test_ibin PASSED                                                        [100%]
+
+======================================================= FAILURES =======================================================
+___________________________________________________ test_partitions ____________________________________________________
+
+    def test_partitions():
+        ans = [[{}], [(0, {})]]
+        for i in range(2):
+            assert list(partitions(0, size=i)) == ans[i]
+            assert list(partitions(1, 0, size=i)) == ans[i]
+            assert list(partitions(6, 2, 2, size=i)) == ans[i]
+            assert list(partitions(6, 2, None, size=i)) != ans[i]
+            assert list(partitions(6, None, 2, size=i)) != ans[i]
+            assert list(partitions(6, 2, 0, size=i)) == ans[i]
+    
+>       assert [p for p in partitions(6, k=2)] == [
+            {2: 3}, {1: 2, 2: 2}, {1: 4, 2: 1}, {1: 6}]
+E       AssertionError: assert [{1: 6}, {1: ...1: 6}, {1: 6}] == [{2: 3}, {1: ...2: 1}, {1: 6}]
+E         
+E         At index 0 diff: {1: 6} != {2: 3}
+E         
+E         Full diff:
+E           [
+E               {
+E         -         2: 3,...
+E         
+E         ...Full output truncated (22 lines hidden), use '-vv' to show
+
+sympy/utilities/tests/test_iterables.py:484: AssertionError
+______________________________________________________ test_uniq _______________________________________________________
+
+    def test_uniq():
+>       assert list(uniq(p for p in partitions(4))) == \
+            [{4: 1}, {1: 1, 3: 1}, {2: 2}, {1: 2, 2: 1}, {1: 4}]
+E       AssertionError: assert [{1: 4}] == [{4: 1}, {1: ...2: 1}, {1: 4}]
+E         
+E         At index 0 diff: {1: 4} != {4: 1}
+E         Right contains 4 more items, first extra item: {1: 1, 3: 1}
+E         
+E         Full diff:
+E           [
+E         -     {...
+E         
+E         ...Full output truncated (17 lines hidden), use '-vv' to show
+
+sympy/utilities/tests/test_iterables.py:700: AssertionError
+=================================================== warnings summary ===================================================
+.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474
+  /root/.mlx-harness/tasks/sympy__sympy-20154/.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+                                                    DO *NOT* COMMIT!                                                    
+=============================================== short test summary info ================================================
+FAILED sympy/utilities/tests/test_iterables.py::test_partitions - AssertionError: assert [{1: 6}, {1: ...1: 6}, {1: 6...
+FAILED sympy/utilities/tests/test_iterables.py::test_uniq - AssertionError: assert [{1: 4}] == [{4: 1}, {1: ...2: 1},...
+======================================= 2 failed, 41 passed, 1 warning in 0.54s ========================================

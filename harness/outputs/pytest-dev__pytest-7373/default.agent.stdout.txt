@@ -1,0 +1,66 @@
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-5.4.1.dev522+g7b77fc086, py-1.11.0, pluggy-0.13.1
+rootdir: /root/.mlx-harness/tasks/pytest-dev__pytest-7373, configfile: pyproject.toml
+plugins: hypothesis-6.141.1
+collected 92 items
+
+testing/test_mark.py ..................................................................F.........x.............. [ 98%]
+.                                                                                                                [100%]
+
+======================================================= FAILURES =======================================================
+_____________________________________ TestFunctional.test_reevaluate_dynamic_expr ______________________________________
+
+self = <test_mark.TestFunctional object at 0x7f87b85fed30>
+testdir = <Testdir local('/tmp/pytest-of-root/pytest-32/test_reevaluate_dynamic_expr0')>
+
+    def test_reevaluate_dynamic_expr(self, testdir):
+        """#7360"""
+        py_file1 = testdir.makepyfile(
+            test_reevaluate_dynamic_expr1="""
+            import pytest
+    
+            skip = True
+    
+            @pytest.mark.skipif("skip")
+            def test_should_skip():
+                assert True
+        """
+        )
+        py_file2 = testdir.makepyfile(
+            test_reevaluate_dynamic_expr2="""
+            import pytest
+    
+            skip = False
+    
+            @pytest.mark.skipif("skip")
+            def test_should_not_skip():
+                assert True
+        """
+        )
+    
+        file_name1 = os.path.basename(py_file1.strpath)
+        file_name2 = os.path.basename(py_file2.strpath)
+        reprec = testdir.inline_run(file_name1, file_name2)
+>       reprec.assertoutcome(passed=1, skipped=1)
+E       AssertionError: ([], [<TestReport 'test_reevaluate_dynamic_expr1.py::test_should_skip' when='setup' outcome='skipped'>, <TestReport 'test_reevaluate_dynamic_expr2.py::test_should_not_skip' when='setup' outcome='skipped'>], [])
+E       assert {'failed': 0,... 'skipped': 2} == {'failed': 0,... 'skipped': 1}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'skipped': 2} != {'skipped': 1}
+E         Use -v to get the full diff
+
+/root/.mlx-harness/tasks/pytest-dev__pytest-7373/testing/test_mark.py:737: AssertionError
+------------------------------------------------- Captured stdout call -------------------------------------------------
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-5.4.1.dev522+g7b77fc086, py-1.11.0, pluggy-0.13.1
+rootdir: /tmp/pytest-of-root/pytest-32/test_reevaluate_dynamic_expr0
+collected 2 items
+
+test_reevaluate_dynamic_expr1.py s                                                                               [ 50%]
+test_reevaluate_dynamic_expr2.py s                                                                               [100%]
+
+================================================== 2 skipped in 0.01s ==================================================
+=============================================== short test summary info ================================================
+FAILED testing/test_mark.py::TestFunctional::test_reevaluate_dynamic_expr - AssertionError: ([], [<TestReport 'test_r...
+======================================= 1 failed, 90 passed, 1 xfailed in 2.26s ========================================

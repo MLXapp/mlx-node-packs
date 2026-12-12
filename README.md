@@ -65,4 +65,9 @@ node harness/run.mjs --modes alone,mlx --runs 3 --model sonnet
 
 Needs git, [uv](https://docs.astral.sh/uv/) and Claude Code. Each run starts a fresh agent in a clean copy of the repository; the hidden tests decide pass or fail. Results go to `harness/results/<time>/` (`runs.csv`, `summary.md`, one JSON per run). Tasks come from SWE-bench Lite (MIT).
 
+## Published numbers
+
+- **What the agent reads from eight real test runs** ([harness/outputs](harness/outputs/README.md)): the eight bug-fix tasks, tests run the way an agent runs them, with and without the plugin's rules. All 16 runs: 24,549 → 17,821 estimated tokens (−27%); the 4 runs long enough to trim: 604 → 328 lines, 11,848 → 5,120 estimated tokens (−57%). Short output reaches the agent as it is. Raw outputs next to the numbers; reproduce with `node harness/outputs.mjs` (no model, no Mac, no plan usage).
+- **What the plugin always adds to the context** ([harness/context](harness/context/README.md)): about 90 tokens, the skill's entry, by Claude Code's own `/context`; the five tools (706 tokens of definitions) are deferred and load only when used; the hooks add nothing. Reproduce with `bash harness/context.sh`.
+
 License: Apache-2.0. Not affiliated with Anthropic.

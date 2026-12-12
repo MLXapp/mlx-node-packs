@@ -1,0 +1,83 @@
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /root/.mlx-harness/tasks/sympy__sympy-20442/.venv/bin/python
+architecture: 64-bit
+cache:        yes
+ground types: python 
+
+rootdir: /root/.mlx-harness/tasks/sympy__sympy-20442
+configfile: pytest.ini
+collecting ... collected 27 items
+
+sympy/physics/units/tests/test_quantities.py::test_str_repr PASSED                                               [  3%]
+sympy/physics/units/tests/test_quantities.py::test_eq PASSED                                                     [  7%]
+sympy/physics/units/tests/test_quantities.py::test_convert_to FAILED                                             [ 11%]
+sympy/physics/units/tests/test_quantities.py::test_Quantity_definition PASSED                                    [ 14%]
+sympy/physics/units/tests/test_quantities.py::test_abbrev PASSED                                                 [ 18%]
+sympy/physics/units/tests/test_quantities.py::test_print PASSED                                                  [ 22%]
+sympy/physics/units/tests/test_quantities.py::test_Quantity_eq PASSED                                            [ 25%]
+sympy/physics/units/tests/test_quantities.py::test_add_sub PASSED                                                [ 29%]
+sympy/physics/units/tests/test_quantities.py::test_quantity_abs PASSED                                           [ 33%]
+sympy/physics/units/tests/test_quantities.py::test_check_unit_consistency PASSED                                 [ 37%]
+sympy/physics/units/tests/test_quantities.py::test_mul_div PASSED                                                [ 40%]
+sympy/physics/units/tests/test_quantities.py::test_units PASSED                                                  [ 44%]
+sympy/physics/units/tests/test_quantities.py::test_issue_quart PASSED                                            [ 48%]
+sympy/physics/units/tests/test_quantities.py::test_issue_5565 PASSED                                             [ 51%]
+sympy/physics/units/tests/test_quantities.py::test_find_unit PASSED                                              [ 55%]
+sympy/physics/units/tests/test_quantities.py::test_Quantity_derivative PASSED                                    [ 59%]
+sympy/physics/units/tests/test_quantities.py::test_quantity_postprocessing PASSED                                [ 62%]
+sympy/physics/units/tests/test_quantities.py::test_factor_and_dimension PASSED                                   [ 66%]
+sympy/physics/units/tests/test_quantities.py::test_factor_and_dimension_with_Abs XFAIL                           [ 70%]
+sympy/physics/units/tests/test_quantities.py::test_dimensional_expr_of_derivative PASSED                         [ 74%]
+sympy/physics/units/tests/test_quantities.py::test_get_dimensional_expr_with_function PASSED                     [ 77%]
+sympy/physics/units/tests/test_quantities.py::test_binary_information PASSED                                     [ 81%]
+sympy/physics/units/tests/test_quantities.py::test_conversion_with_2_nonstandard_dimensions PASSED               [ 85%]
+sympy/physics/units/tests/test_quantities.py::test_eval_subs PASSED                                              [ 88%]
+sympy/physics/units/tests/test_quantities.py::test_issue_14932 PASSED                                            [ 92%]
+sympy/physics/units/tests/test_quantities.py::test_issue_14547 PASSED                                            [ 96%]
+sympy/physics/units/tests/test_quantities.py::test_deprecated_quantity_methods PASSED                            [100%]
+
+======================================================= FAILURES =======================================================
+___________________________________________________ test_convert_to ____________________________________________________
+
+    def test_convert_to():
+        q = Quantity("q1")
+        q.set_global_relative_scale_factor(S(5000), meter)
+    
+        assert q.convert_to(m) == 5000*m
+    
+        assert speed_of_light.convert_to(m / s) == 299792458 * m / s
+        # TODO: eventually support this kind of conversion:
+        # assert (2*speed_of_light).convert_to(m / s) == 2 * 299792458 * m / s
+        assert day.convert_to(s) == 86400*s
+    
+        # Wrong dimension to convert:
+        assert q.convert_to(s) == q
+        assert speed_of_light.convert_to(m) == speed_of_light
+    
+        expr = joule*second
+        conv = convert_to(expr, joule)
+>       assert conv == joule*second
+E       assert 10**(2/3)*joule**(7/9) == (joule * second)
+
+sympy/physics/units/tests/test_quantities.py:50: AssertionError
+=================================================== warnings summary ===================================================
+.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474
+  /root/.mlx-harness/tasks/sympy__sympy-20442/.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+sympy/physics/units/tests/test_quantities.py::test_factor_and_dimension_with_Abs
+  /root/.mlx-harness/tasks/sympy__sympy-20442/sympy/physics/units/quantities.py:171: SymPyDeprecationWarning: 
+  
+  This method has been moved to the UnitSystem class. has been
+  deprecated since SymPy 1.5. Use
+  unit_system._collect_factor_and_dimension instead. See
+  https://github.com/sympy/sympy/issues/17765 for more info.
+  
+    SymPyDeprecationWarning(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+                                                    DO *NOT* COMMIT!                                                    
+=============================================== short test summary info ================================================
+FAILED sympy/physics/units/tests/test_quantities.py::test_convert_to - assert 10**(2/3)*joule**(7/9) == (joule * second)
+================================= 1 failed, 25 passed, 1 xfailed, 2 warnings in 0.47s ==================================

@@ -1,0 +1,41 @@
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /root/.mlx-harness/tasks/sympy__sympy-21614/.venv/bin/python
+architecture: 64-bit
+cache:        yes
+ground types: python 
+
+rootdir: /root/.mlx-harness/tasks/sympy__sympy-21614
+configfile: pytest.ini
+collecting ... collected 8 items
+
+sympy/core/tests/test_kind.py::test_NumberKind PASSED                                                            [ 12%]
+sympy/core/tests/test_kind.py::test_Add_kind PASSED                                                              [ 25%]
+sympy/core/tests/test_kind.py::test_mul_kind PASSED                                                              [ 37%]
+sympy/core/tests/test_kind.py::test_Symbol_kind PASSED                                                           [ 50%]
+sympy/core/tests/test_kind.py::test_Integral_kind PASSED                                                         [ 62%]
+sympy/core/tests/test_kind.py::test_Derivative_kind FAILED                                                       [ 75%]
+sympy/core/tests/test_kind.py::test_Matrix_kind PASSED                                                           [ 87%]
+sympy/core/tests/test_kind.py::test_MatMul_kind PASSED                                                           [100%]
+
+======================================================= FAILURES =======================================================
+_________________________________________________ test_Derivative_kind _________________________________________________
+
+    def test_Derivative_kind():
+        A = MatrixSymbol('A', 2,2)
+>       assert Derivative(comm_x, comm_x).kind is NumberKind
+E       assert UndefinedKind is NumberKind
+E        +  where UndefinedKind = Derivative(x, x).kind
+E        +    where Derivative(x, x) = Derivative(x, x)
+
+sympy/core/tests/test_kind.py:45: AssertionError
+=================================================== warnings summary ===================================================
+.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474
+  /root/.mlx-harness/tasks/sympy__sympy-21614/.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+                                                    DO *NOT* COMMIT!                                                    
+=============================================== short test summary info ================================================
+FAILED sympy/core/tests/test_kind.py::test_Derivative_kind - assert UndefinedKind is NumberKind
+======================================== 1 failed, 7 passed, 1 warning in 0.21s ========================================

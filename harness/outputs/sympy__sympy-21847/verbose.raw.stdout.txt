@@ -1,0 +1,134 @@
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /root/.mlx-harness/tasks/sympy__sympy-21847/.venv/bin/python
+architecture: 64-bit
+cache:        yes
+ground types: python 
+
+rootdir: /root/.mlx-harness/tasks/sympy__sympy-21847
+configfile: pytest.ini
+collecting ... collected 11 items
+
+sympy/polys/tests/test_monomials.py::test_monomials FAILED                                                       [  9%]
+sympy/polys/tests/test_monomials.py::test_monomial_count PASSED                                                  [ 18%]
+sympy/polys/tests/test_monomials.py::test_monomial_mul PASSED                                                    [ 27%]
+sympy/polys/tests/test_monomials.py::test_monomial_div PASSED                                                    [ 36%]
+sympy/polys/tests/test_monomials.py::test_monomial_gcd PASSED                                                    [ 45%]
+sympy/polys/tests/test_monomials.py::test_monomial_lcm PASSED                                                    [ 54%]
+sympy/polys/tests/test_monomials.py::test_monomial_max PASSED                                                    [ 63%]
+sympy/polys/tests/test_monomials.py::test_monomial_pow PASSED                                                    [ 72%]
+sympy/polys/tests/test_monomials.py::test_monomial_min PASSED                                                    [ 81%]
+sympy/polys/tests/test_monomials.py::test_monomial_divides PASSED                                                [ 90%]
+sympy/polys/tests/test_monomials.py::test_Monomial PASSED                                                        [100%]
+
+======================================================= FAILURES =======================================================
+____________________________________________________ test_monomials ____________________________________________________
+
+    def test_monomials():
+    
+        # total_degree tests
+        assert set(itermonomials([], 0)) == {S.One}
+        assert set(itermonomials([], 1)) == {S.One}
+        assert set(itermonomials([], 2)) == {S.One}
+    
+        assert set(itermonomials([], 0, 0)) == {S.One}
+        assert set(itermonomials([], 1, 0)) == {S.One}
+        assert set(itermonomials([], 2, 0)) == {S.One}
+    
+        raises(StopIteration, lambda: next(itermonomials([], 0, 1)))
+        raises(StopIteration, lambda: next(itermonomials([], 0, 2)))
+        raises(StopIteration, lambda: next(itermonomials([], 0, 3)))
+    
+        assert set(itermonomials([], 0, 1)) == set()
+        assert set(itermonomials([], 0, 2)) == set()
+        assert set(itermonomials([], 0, 3)) == set()
+    
+        raises(ValueError, lambda: set(itermonomials([], -1)))
+        raises(ValueError, lambda: set(itermonomials([x], -1)))
+        raises(ValueError, lambda: set(itermonomials([x, y], -1)))
+    
+        assert set(itermonomials([x], 0)) == {S.One}
+        assert set(itermonomials([x], 1)) == {S.One, x}
+        assert set(itermonomials([x], 2)) == {S.One, x, x**2}
+        assert set(itermonomials([x], 3)) == {S.One, x, x**2, x**3}
+    
+        assert set(itermonomials([x, y], 0)) == {S.One}
+        assert set(itermonomials([x, y], 1)) == {S.One, x, y}
+        assert set(itermonomials([x, y], 2)) == {S.One, x, y, x**2, y**2, x*y}
+        assert set(itermonomials([x, y], 3)) == \
+                {S.One, x, y, x**2, x**3, y**2, y**3, x*y, x*y**2, y*x**2}
+    
+        i, j, k = symbols('i j k', commutative=False)
+        assert set(itermonomials([i, j, k], 0)) == {S.One}
+        assert set(itermonomials([i, j, k], 1)) == {S.One, i, j, k}
+        assert set(itermonomials([i, j, k], 2)) == \
+               {S.One, i, j, k, i**2, j**2, k**2, i*j, i*k, j*i, j*k, k*i, k*j}
+    
+        assert set(itermonomials([i, j, k], 3)) == \
+                {S.One, i, j, k, i**2, j**2, k**2, i*j, i*k, j*i, j*k, k*i, k*j,
+                        i**3, j**3, k**3,
+                        i**2 * j, i**2 * k, j * i**2, k * i**2,
+                        j**2 * i, j**2 * k, i * j**2, k * j**2,
+                        k**2 * i, k**2 * j, i * k**2, j * k**2,
+                        i*j*i, i*k*i, j*i*j, j*k*j, k*i*k, k*j*k,
+                        i*j*k, i*k*j, j*i*k, j*k*i, k*i*j, k*j*i,
+                }
+    
+        assert set(itermonomials([x, i, j], 0)) == {S.One}
+        assert set(itermonomials([x, i, j], 1)) == {S.One, x, i, j}
+        assert set(itermonomials([x, i, j], 2)) == {S.One, x, i, j, x*i, x*j, i*j, j*i, x**2, i**2, j**2}
+        assert set(itermonomials([x, i, j], 3)) == \
+                {S.One, x, i, j, x*i, x*j, i*j, j*i, x**2, i**2, j**2,
+                                x**3, i**3, j**3,
+                                x**2 * i, x**2 * j,
+                                x * i**2, j * i**2, i**2 * j, i*j*i,
+                                x * j**2, i * j**2, j**2 * i, j*i*j,
+                                x * i * j, x * j * i
+                }
+    
+        # degree_list tests
+        assert set(itermonomials([], [])) == {S.One}
+    
+        raises(ValueError, lambda: set(itermonomials([], [0])))
+        raises(ValueError, lambda: set(itermonomials([], [1])))
+        raises(ValueError, lambda: set(itermonomials([], [2])))
+    
+        raises(ValueError, lambda: set(itermonomials([x], [1], [])))
+        raises(ValueError, lambda: set(itermonomials([x], [1, 2], [])))
+        raises(ValueError, lambda: set(itermonomials([x], [1, 2, 3], [])))
+    
+        raises(ValueError, lambda: set(itermonomials([x], [], [1])))
+        raises(ValueError, lambda: set(itermonomials([x], [], [1, 2])))
+        raises(ValueError, lambda: set(itermonomials([x], [], [1, 2, 3])))
+    
+        raises(ValueError, lambda: set(itermonomials([x, y], [1, 2], [1, 2, 3])))
+        raises(ValueError, lambda: set(itermonomials([x, y, z], [1, 2, 3], [0, 1])))
+    
+        raises(ValueError, lambda: set(itermonomials([x], [1], [-1])))
+        raises(ValueError, lambda: set(itermonomials([x, y], [1, 2], [1, -1])))
+    
+        raises(ValueError, lambda: set(itermonomials([], [], 1)))
+        raises(ValueError, lambda: set(itermonomials([], [], 2)))
+        raises(ValueError, lambda: set(itermonomials([], [], 3)))
+    
+        raises(ValueError, lambda: set(itermonomials([x, y], [0, 1], [1, 2])))
+        raises(ValueError, lambda: set(itermonomials([x, y, z], [0, 0, 3], [0, 1, 2])))
+    
+        assert set(itermonomials([x], [0])) == {S.One}
+        assert set(itermonomials([x], [1])) == {S.One, x}
+        assert set(itermonomials([x], [2])) == {S.One, x, x**2}
+        assert set(itermonomials([x], [3])) == {S.One, x, x**2, x**3}
+    
+        assert set(itermonomials([x], [3], [1])) == {x, x**3, x**2}
+        assert set(itermonomials([x], [3], [2])) == {x**3, x**2}
+    
+>       assert set(itermonomials([x, y], 3, 3)) == {x**3, x**2*y, x*y**2, y**3}
+E       assert {y**3, x**3} == {x*y**2, y**3, x**3, x**2*y}
+E         
+E         (pytest_assertion plugin: representation of details failed: /root/.mlx-harness/tasks/sympy__sympy-21847/sympy/core/relational.py:398: TypeError: cannot determine truth value of Relational.
+E          Probably an object has a faulty __repr__.)
+
+sympy/polys/tests/test_monomials.py:116: AssertionError
+                                                    DO *NOT* COMMIT!                                                    
+=============================================== short test summary info ================================================
+FAILED sympy/polys/tests/test_monomials.py::test_monomials - assert {y**3, x**3} == {x*y**2, y**3, x**3, x**2*y}
+============================================= 1 failed, 10 passed in 0.24s =============================================

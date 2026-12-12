@@ -1,0 +1,67 @@
+[84 passing lines folded]
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-5.4.1.dev522+g7b77fc086, py-1.11.0, pluggy-0.13.1 -- /root/.mlx-harness/tasks/pytest-dev__pytest-7373/.venv/bin/python
+hypothesis profile 'default'
+rootdir: /root/.mlx-harness/tasks/pytest-dev__pytest-7373, configfile: pyproject.toml
+plugins: hypothesis-6.141.1
+collecting ... collected 92 items
+testing/test_mark.py::test_keyword_option_wrong_arguments[foo or-at column 7: expected not OR left parenthesis OR identifier; got end of input] PASSED [ 50%]
+testing/test_mark.py::test_keyword_option_wrong_arguments[foo or or-at column 8: expected not OR left parenthesis OR identifier; got or] PASSED [ 51%]
+testing/test_mark.py::test_keyword_option_wrong_arguments[(foo-at column 5: expected right parenthesis; got end of input] PASSED [ 52%]
+testing/test_mark.py::test_keyword_option_wrong_arguments[foo bar-at column 5: expected end of input; got identifier] PASSED [ 53%]
+testing/test_mark.py::test_keyword_option_wrong_arguments[or or-at column 1: expected not OR left parenthesis OR identifier; got or] PASSED [ 54%]
+testing/test_mark.py::test_keyword_option_wrong_arguments[not or-at column 5: expected not OR left parenthesis OR identifier; got or] PASSED [ 55%]
+testing/test_mark.py::TestFunctional::test_reevaluate_dynamic_expr FAILED                                        [ 72%]
+testing/test_mark.py::TestKeywordSelection::test_keyword_extra_dash XFAIL                                        [ 83%]
+======================================================= FAILURES =======================================================
+_____________________________________ TestFunctional.test_reevaluate_dynamic_expr ______________________________________
+self = <test_mark.TestFunctional object at 0x7f22397ead90>
+testdir = <Testdir local('/tmp/pytest-of-root/pytest-33/test_reevaluate_dynamic_expr0')>
+    def test_reevaluate_dynamic_expr(self, testdir):
+        """#7360"""
+        py_file1 = testdir.makepyfile(
+            test_reevaluate_dynamic_expr1="""
+            import pytest
+            skip = True
+            @pytest.mark.skipif("skip")
+            def test_should_skip():
+                assert True
+        """
+        )
+        py_file2 = testdir.makepyfile(
+            test_reevaluate_dynamic_expr2="""
+            import pytest
+            skip = False
+            @pytest.mark.skipif("skip")
+            def test_should_not_skip():
+                assert True
+        """
+        )
+        file_name1 = os.path.basename(py_file1.strpath)
+        file_name2 = os.path.basename(py_file2.strpath)
+        reprec = testdir.inline_run(file_name1, file_name2)
+>       reprec.assertoutcome(passed=1, skipped=1)
+E       AssertionError: ([], [<TestReport 'test_reevaluate_dynamic_expr1.py::test_should_skip' when='setup' outcome='skipped'>, <TestReport 'test_reevaluate_dynamic_expr2.py::test_should_not_skip' when='setup' outcome='skipped'>], [])
+E       assert {'failed': 0,... 'skipped': 2} == {'failed': 0,... 'skipped': 1}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'skipped': 2} != {'skipped': 1}
+E         Full diff:
+E         - {'failed': 0, 'passed': 1, 'skipped': 1}
+E         ?                         ^             ^...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+/root/.mlx-harness/tasks/pytest-dev__pytest-7373/testing/test_mark.py:737: AssertionError
+------------------------------------------------- Captured stdout call -------------------------------------------------
+================================================= test session starts ==================================================
+platform linux -- Python 3.9.25, pytest-5.4.1.dev522+g7b77fc086, py-1.11.0, pluggy-0.13.1
+rootdir: /tmp/pytest-of-root/pytest-33/test_reevaluate_dynamic_expr0
+collected 2 items
+test_reevaluate_dynamic_expr1.py s                                                                               [ 50%]
+test_reevaluate_dynamic_expr2.py s                                                                               [100%]
+================================================== 2 skipped in 0.01s ==================================================
+=============================================== short test summary info ================================================
+FAILED testing/test_mark.py::TestFunctional::test_reevaluate_dynamic_expr - AssertionError: ([], [<TestReport 'test_r...
+======================================= 1 failed, 90 passed, 1 xfailed in 2.25s ========================================
+[MLX Node trimmed this output from about 3,705 to 1,183 tokens (estimated). Errors and failures are kept word for word. Full original: call the mlx-node fetch tool with id "<id>" (optionally a line range).]
