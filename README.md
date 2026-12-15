@@ -1,5 +1,7 @@
 # MLX Node packs
 
+> **Not under development.** Since MLX Node 0.22 (December 2026) the app no longer starts a local model or the local port this pack talks to on new installs, so the pack has nothing to connect to there. The code stays here as it is; no new releases are planned.
+
 The small set of files that connects a coding agent to [MLX Node](https://mlx.app) on your Mac. MLX Node runs an open model on the Mac; the pack lets your agent hand it the reading, searching and trimming, so the model you pay for sees less.
 
 MLX is never your agent's model. The pack uses the agent maker's documented hooks and tool connections; it doesn't touch your account or your subscription.
